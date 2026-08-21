@@ -51,6 +51,30 @@ public/               # Static assets (logos, BMR sticker fallback)
 __tests__/            # Vitest tests
 ```
 
+## Where the visual layout lives
+
+Almost everything visual is in `.tsx` files under `app/`, styled with Tailwind
+utility classes on the elements themselves (e.g. `text-2xl font-bold mb-4`).
+Edit the class string on an element to change its size, spacing, or color.
+
+| Want to change… | Edit |
+|---|---|
+| Homepage sections (hero, featured, "More From BMR") | `app/HomeClient.tsx` — the sizing knobs (`GRID_MAX`, carousel card width, etc.) are at the top of the file |
+| A section page (Deep Dive, Narratives, Hot Topics, Opinions) | `app/<section>/<Section>Client.tsx` — all four share the same template |
+| The article page | `app/reviews/[slug]/page.tsx` (layout) and `app/components/ArticleBody.tsx` (body typography) |
+| Navbar / footer / email signup | `app/components/Navbar.tsx`, `Footer.tsx`, `EmailSignup.tsx` |
+| About page copy and staff bios | `app/about/page.tsx` — bios are in the `TEAM` array at the top |
+| Fonts and per-section accent colors | `app/globals.css` (`--font-sans`, `--accent-*`) and `app/layout.tsx` (Google font import) |
+| Which Cosmic article belongs to which section | `lib/cosmic.ts` → `ARTICLE_CATEGORIES` |
+
+The site uses exactly two typefaces — Helvetica Neue (`font-sans`, body) and
+Playfair Display (`font-display`, bold-italic section headers). `__tests__/fonts.test.ts`
+fails if a third one sneaks in.
+
+Tailwind size scale cheat-sheet: `text-xs` 12px · `text-sm` 14px · `text-base` 16px ·
+`text-lg` 18px · `text-xl` 20px · `text-2xl` 24px · `text-3xl` 30px · `text-4xl` 36px.
+Spacing classes (`p-*`, `m-*`, `gap-*`) are in 4px steps (`p-4` = 16px).
+
 ## Environment variables
 
 See `.env.example` for the full list. The minimum to boot the app:
@@ -70,9 +94,15 @@ npm run dev       # Dev server with hot reload
 npm run build     # Production build
 npm run start     # Run the production build locally
 npm run lint      # ESLint
-npx tsc --noEmit  # TypeScript typecheck
-npx vitest run    # Run tests
+npm run typecheck # TypeScript typecheck
+npm test          # Run tests (vitest)
+npm run audit:cosmic  # Live read-only health check of the Cosmic bucket vs. the code
 ```
+
+`npm run audit:cosmic` lists every published article, flags missing fields
+(writer, cover image, tagline), checks cover URLs resolve, and reports any slug
+that is published in Cosmic but missing from `ARTICLE_CATEGORIES` (or vice
+versa). Run it after adding articles in Cosmic.
 
 ## Deploying
 

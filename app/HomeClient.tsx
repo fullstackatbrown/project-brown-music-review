@@ -2,13 +2,32 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { motion } from "framer-motion"
 
 import type { HomepageArticle } from "@/lib/types"
 import EmailSignup from "./components/EmailSignup"
 import turntableArm from "./assets/69083a19ea0c16a5b974b718a75cd1d08b245ce6.png"
 
+/* ------------------------------------------------------------------ */
+/*  Layout knobs — the numbers most likely to need tweaking live here  */
+/* ------------------------------------------------------------------ */
+
+// "More From BMR" never shows more than this many cards. A "see all" link
+// to /reviews (the full archive) appears when there are more articles.
+export const GRID_MAX = 9
+
+// Hero: how many cards ride the auto-scrolling carousel.
+const HERO_COUNT = 6
+
+// Dark featured section: one big center article + this many text-only
+// articles split across the two side columns.
+const FEATURED_SIDE_COUNT = 6
+
+// Hero carousel card geometry. CARD_GAP must match the Tailwind `gap-*`
+// class on the carousel track (gap-4 = 16px) so the loop is seamless.
+const CARD_WIDTH = 168
+const CARD_GAP = 16
 
 const MOCK_TITLES = [
   "The Sound of Silence Revisited",
@@ -84,7 +103,7 @@ function fillSlots(
 /* ------------------------------------------------------------------ */
 /*  Spinning Vinyl Record                                              */
 /* ------------------------------------------------------------------ */
-function SpinningVinyl({ size = 620 }: { size?: number }) {
+function SpinningVinyl({ size = 280 }: { size?: number }) {
   return (
     <div className="relative" style={{ width: size, height: size }}>
       {/* Everything spins together as one unit */}
@@ -149,8 +168,8 @@ function SpinningVinyl({ size = 620 }: { size?: number }) {
 function ArticleCard({ article }: { article: HomepageArticle }) {
   const inner = (
     <motion.div
-      whileHover={{ y: -8 }}
-      className="flex flex-col group bg-white cursor-pointer border border-neutral-100 rounded-[20px] overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
+      whileHover={{ y: -5 }}
+      className="flex flex-col group bg-white cursor-pointer border border-neutral-100 rounded-[14px] overflow-hidden shadow-sm hover:shadow-lg transition-shadow h-full"
     >
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-200">
         {article.coverImage ? (
@@ -158,64 +177,21 @@ function ArticleCard({ article }: { article: HomepageArticle }) {
             src={article.coverImage}
             alt={article.title}
             fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-neutral-200 to-neutral-300" />
         )}
       </div>
-      <div className="p-6">
-        <h3 className="text-xl font-bold leading-snug mb-2 group-hover:text-[var(--accent-reviews)] transition-colors line-clamp-2">
+      <div className="p-5">
+        <h3 className="text-base font-bold leading-snug mb-2 group-hover:text-[var(--accent-reviews)] transition-colors line-clamp-2">
           {article.title}
         </h3>
-        <p className="text-sm text-neutral-500 mb-4 line-clamp-3 leading-relaxed">
+        <p className="text-[13px] text-neutral-500 mb-3 line-clamp-3 leading-relaxed">
           {article.summary}
         </p>
-        <p className="text-sm italic text-neutral-400">
-          by {article.reviewer}
-        </p>
-      </div>
-    </motion.div>
-  )
-
-  if (article.slug) {
-    return <Link href={article.href}>{inner}</Link>
-  }
-  return inner
-}
-
-/* ------------------------------------------------------------------ */
-/*  Wide Feature Card (horizontal)                                     */
-/* ------------------------------------------------------------------ */
-function WideFeatureCard({ article }: { article: HomepageArticle }) {
-  const inner = (
-    <motion.div
-      whileHover={{ y: -4 }}
-      className="group grid grid-cols-1 md:grid-cols-2 bg-white border border-neutral-100 rounded-[20px] overflow-hidden shadow-sm hover:shadow-lg transition-shadow cursor-pointer"
-    >
-      <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-neutral-200">
-        {article.coverImage ? (
-          <Image
-            src={article.coverImage}
-            alt={article.title}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-neutral-200 to-neutral-300" />
-        )}
-      </div>
-      <div className="p-8 flex flex-col justify-center">
-        <span className="text-xs font-mono tracking-widest uppercase text-[var(--accent-reviews)] mb-3">
-          Featured
-        </span>
-        <h3 className="text-2xl font-bold leading-snug mb-3 group-hover:text-[var(--accent-reviews)] transition-colors">
-          {article.title}
-        </h3>
-        <p className="text-sm text-neutral-500 mb-4 leading-relaxed line-clamp-4">
-          {article.summary}
-        </p>
-        <p className="text-sm italic text-neutral-400">
+        <p className="text-xs italic text-neutral-400">
           by {article.reviewer}
         </p>
       </div>
@@ -247,12 +223,9 @@ function AutoScrollCarousel({ articles }: { articles: HomepageArticle[] }) {
   // the visible layout is pixel-identical — the viewer sees a continuous reel.
   const items = [...articles, ...articles]
 
-  // Each card is 240px wide with a 24px gap (Tailwind `gap-6` = 1.5rem = 24px),
-  // so one full "stride" from the start of one card to the start of the next is
-  // exactly 264px. Animating by `articles.length * STRIDE` lands the second copy
-  // of the list precisely where the first copy started, making the loop seamless.
-  const CARD_WIDTH = 240
-  const CARD_GAP = 24
+  // One "stride" is the distance from the start of one card to the start of
+  // the next. Animating by `articles.length * STRIDE` lands the second copy
+  // of the list precisely where the first copy started.
   const STRIDE = CARD_WIDTH + CARD_GAP
   const loopDistance = articles.length * STRIDE
 
@@ -261,7 +234,7 @@ function AutoScrollCarousel({ articles }: { articles: HomepageArticle[] }) {
       className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
     >
       <motion.div
-        className="flex gap-6"
+        className="flex gap-4"
         // Scroll left-to-right: start with the list shifted one full copy to
         // the left, then ease back to 0. Items visually enter from the left
         // edge and exit on the right.
@@ -277,25 +250,33 @@ function AutoScrollCarousel({ articles }: { articles: HomepageArticle[] }) {
       >
         {items.map((article, i) => {
           const card = (
-            <div className={`flex-shrink-0 ${article.slug ? "cursor-pointer" : ""}`} style={{ width: 240 }}>
+            <div className={`flex-shrink-0 ${article.slug ? "cursor-pointer" : ""}`} style={{ width: CARD_WIDTH }}>
               {/* Category pill */}
-              <div className="flex justify-center mb-4">
+              <div className="flex justify-center mb-3">
                 <div
-                  className="h-[40px] px-8 rounded-full flex items-center justify-center"
+                  className="h-7 px-4 rounded-full flex items-center justify-center"
                   style={{ backgroundColor: labelAccents[labels[i % labels.length]] }}
                 >
-                  <span className="text-white text-lg font-semibold">
+                  <span className="text-white text-xs font-semibold tracking-wide">
                     {labels[i % labels.length]}
                   </span>
                 </div>
               </div>
               {/* Cover image */}
-              <div className="w-[240px] h-[240px] rounded-[20px] overflow-hidden bg-neutral-200 relative mb-4">
+              <div
+                className="rounded-[14px] overflow-hidden bg-neutral-200 relative mb-3"
+                style={{ width: CARD_WIDTH, height: CARD_WIDTH }}
+              >
                 {article.coverImage ? (
                   <Image
                     src={article.coverImage}
                     alt={article.title}
                     fill
+                    sizes={`${CARD_WIDTH}px`}
+                    // The carousel moves via CSS transform, which defeats the
+                    // browser's lazy-load heuristics; these are above the fold
+                    // anyway, so load them eagerly.
+                    loading="eager"
                     className="object-cover"
                   />
                 ) : (
@@ -304,8 +285,8 @@ function AutoScrollCarousel({ articles }: { articles: HomepageArticle[] }) {
               </div>
               {/* Title + author */}
               <div className="text-center">
-                <p className="text-lg font-bold leading-tight mb-1">{article.title}</p>
-                <p className="text-sm italic text-neutral-500">{article.reviewer}</p>
+                <p className="text-sm font-bold leading-tight mb-1 line-clamp-2">{article.title}</p>
+                <p className="text-xs italic text-neutral-500">{article.reviewer}</p>
               </div>
             </div>
           )
@@ -328,11 +309,11 @@ function AutoScrollCarousel({ articles }: { articles: HomepageArticle[] }) {
 /* ------------------------------------------------------------------ */
 function DarkSectionArticle({ article }: { article: HomepageArticle }) {
   const inner = (
-    <div className="text-center max-w-[380px]">
-      <h4 className="text-white text-2xl md:text-3xl font-bold mb-3 uppercase">
+    <div className="text-center max-w-[300px]">
+      <h4 className="text-white text-lg md:text-xl font-bold mb-2 uppercase leading-snug">
         {article.title}
       </h4>
-      <p className="text-white/70 text-base md:text-lg leading-relaxed">
+      <p className="text-white/70 text-sm leading-relaxed line-clamp-4">
         {article.summary}
       </p>
     </div>
@@ -354,25 +335,27 @@ function DarkSectionArticle({ article }: { article: HomepageArticle }) {
 function FeaturedCenterArticle({ article }: { article: HomepageArticle }) {
   const inner = (
     <div className="flex flex-col items-center">
-      <div className="w-full max-w-[372px] aspect-square rounded-[30px] overflow-hidden mb-8 bg-neutral-700 shadow-xl relative">
+      <div className="w-full max-w-[260px] aspect-square rounded-[20px] overflow-hidden mb-6 bg-neutral-700 shadow-xl relative">
         {article.coverImage ? (
           <Image
             src={article.coverImage}
             alt={article.title}
             fill
+            sizes="260px"
             className="object-cover"
+            priority
           />
         ) : (
           <div className="w-full h-full bg-neutral-700" />
         )}
       </div>
-      <div className="h-[51px] px-10 bg-[var(--accent-deepdive)] rounded-[30px] flex items-center justify-center mb-6">
-        <span className="text-white text-2xl font-normal">Deep Dive</span>
+      <div className="h-8 px-5 bg-[var(--accent-reviews)] rounded-full flex items-center justify-center mb-4">
+        <span className="text-white text-xs font-semibold uppercase tracking-widest">Featured</span>
       </div>
-      <h2 className="text-white text-3xl md:text-4xl font-bold mb-3 text-center">
+      <h2 className="text-white text-xl md:text-2xl font-bold mb-2 text-center leading-snug">
         {article.title}
       </h2>
-      <p className="text-white/70 text-lg text-center leading-relaxed max-w-md">
+      <p className="text-white/70 text-sm text-center leading-relaxed max-w-sm">
         {article.summary}
       </p>
     </div>
@@ -391,56 +374,51 @@ function FeaturedCenterArticle({ article }: { article: HomepageArticle }) {
 /* ------------------------------------------------------------------ */
 /*  Main Homepage                                                      */
 /* ------------------------------------------------------------------ */
-// "More From BMR" grid shows this many cards before the user clicks
-// "see all" to expand the rest in place.
-const INITIAL_GRID_COUNT = 6
-
 export default function HomeClient({ articles }: { articles: HomepageArticle[] }) {
-  const [showAllGrid, setShowAllGrid] = useState(false)
-
   const {
     heroArticles,
     featuredCenter,
     featuredSides,
-    wideFeatures,
     gridArticles,
+    hasMore,
   } = useMemo(() => {
     const total = articles.length
 
     if (total === 0) {
       // No articles at all — fill everything with mocks
       return {
-        heroArticles: fillSlots([], 6),
-        featuredCenter: makeMockArticle(6),
-        featuredSides: fillSlots([], 6),
-        wideFeatures: fillSlots([], 2),
+        heroArticles: fillSlots([], HERO_COUNT),
+        featuredCenter: makeMockArticle(HERO_COUNT),
+        featuredSides: fillSlots([], FEATURED_SIDE_COUNT),
         gridArticles: fillSlots([], 6),
+        hasMore: false,
       }
     }
 
-    // Hero carousel: first 6 articles
-    const hero = fillSlots(articles.slice(0, 6), 6)
+    // Hero carousel: first batch of articles
+    const hero = fillSlots(articles.slice(0, HERO_COUNT), HERO_COUNT)
 
-    // Dark featured section: next batch after hero
-    const center = fillSlots(articles.slice(6, 7), 1)
-    const sides = fillSlots(articles.slice(7, 13), 6)
+    // Dark featured section: the next batch after the hero
+    const center = fillSlots(articles.slice(HERO_COUNT, HERO_COUNT + 1), 1)
+    const sides = fillSlots(
+      articles.slice(HERO_COUNT + 1, HERO_COUNT + 1 + FEATURED_SIDE_COUNT),
+      FEATURED_SIDE_COUNT
+    )
 
-    // Wide features: pick 2 articles. If we have more than 13, use those;
-    // otherwise cycle back to the start of the list so the section stays filled.
-    const wideStart = total > 13 ? 13 : 0
-    const wide = articles.slice(wideStart, wideStart + 2)
-
-    // Grid ("More from BMR"): show all articles so users can browse everything.
-    // Skip any that are already the wide features to avoid immediate duplicates.
-    const wideIds = new Set(wide.map((a) => a.id))
-    const grid = articles.filter((a) => !wideIds.has(a.id))
+    // Grid ("More From BMR"): capped at GRID_MAX. Prefer articles that the
+    // hero carousel hasn't already shown; if that leaves fewer than GRID_MAX,
+    // top up from the start of the list so the grid never looks sparse.
+    const heroIds = new Set(hero.map((a) => a.id))
+    const notInHero = articles.filter((a) => !heroIds.has(a.id))
+    const inHero = articles.filter((a) => heroIds.has(a.id))
+    const grid = [...notInHero, ...inHero].slice(0, GRID_MAX)
 
     return {
       heroArticles: hero,
       featuredCenter: center[0],
       featuredSides: sides,
-      wideFeatures: wide,
       gridArticles: grid,
+      hasMore: total > GRID_MAX,
     }
   }, [articles])
 
@@ -449,24 +427,20 @@ export default function HomeClient({ articles }: { articles: HomepageArticle[] }
       {/* ============================================================ */}
       {/* HERO: Record player left, Latest From + scrolling cards right  */}
       {/* ============================================================ */}
-      <section className="relative w-full flex" style={{ minHeight: 520 }}>
-        {/* Left: Record player.
-            Fixed pixel width (was "38%") — on wide viewports 38% left hundreds
-            of pixels of empty space to the right of the vinyl, pushing the
-            "Latest From" heading + carousel far toward the right edge. A fixed
-            width that just contains the vinyl lets the right column grow and
-            makes the carousel start further left on the page naturally. */}
-        <div className="relative flex-shrink-0" style={{ width: 440 }}>
-          <div className="absolute" style={{ left: 20, top: 30 }}>
-            <SpinningVinyl size={400} />
+      <section className="relative w-full flex" style={{ minHeight: 380 }}>
+        {/* Left: Record player. Fixed pixel width that just contains the
+            vinyl so the right column can grow on wide viewports. */}
+        <div className="relative flex-shrink-0 hidden sm:block" style={{ width: 320 }}>
+          <div className="absolute" style={{ left: 16, top: 24 }}>
+            <SpinningVinyl size={280} />
           </div>
           <div
             className="absolute z-10"
             style={{
-              left: 320,
+              left: 226,
               top: 0,
-              width: 100,
-              height: 280,
+              width: 70,
+              height: 196,
               transform: "rotate(30deg)",
               transformOrigin: "50% 5%",
             }}
@@ -474,25 +448,22 @@ export default function HomeClient({ articles }: { articles: HomepageArticle[] }
             <Image
               src={turntableArm}
               alt=""
-              width={100}
-              height={280}
+              width={70}
+              height={196}
               className="object-contain"
               priority
             />
           </div>
         </div>
 
-        {/* Right: Latest From + auto-scrolling article carousel.
-            Because the left column is now a fixed 440px (instead of 38%),
-            this column grows wider on all viewports — the heading and
-            carousel naturally start farther left on the page. */}
-        <div className="flex-1 flex flex-col pt-6 pr-0 overflow-hidden">
+        {/* Right: Latest From + auto-scrolling article carousel. */}
+        <div className="flex-1 flex flex-col pt-5 pr-0 overflow-hidden">
           {/* Latest From heading */}
-          <div className="pr-12 mb-8">
-            <h2 className="text-[clamp(48px,6vw,90px)] font-display text-[var(--accent-reviews)] leading-none mb-3 text-right">
+          <div className="pr-10 mb-6">
+            <h2 className="text-[clamp(34px,4.2vw,62px)] font-display font-bold italic text-[var(--accent-reviews)] leading-none mb-2 text-right">
               Latest From
             </h2>
-            <div className="border-t-[5px] border-black w-full" />
+            <div className="border-t-[3px] border-black w-full" />
           </div>
 
           {/* Auto-scrolling carousel */}
@@ -503,17 +474,19 @@ export default function HomeClient({ articles }: { articles: HomepageArticle[] }
       </section>
 
       {/* ============================================================ */}
-      {/* SECTION C: Dark Featured Section                              */}
+      {/* FEATURED: Dark section — one big article, six text teasers     */}
       {/* ============================================================ */}
-      <section className="w-full bg-black py-16 px-8 md:px-16">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-          <div className="flex flex-col gap-12 items-center">
+      <section className="w-full bg-black py-12 px-6 md:px-12">
+        <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          <div className="flex flex-col gap-8 items-center order-2 md:order-1">
             {featuredSides.slice(0, 3).map((a) => (
               <DarkSectionArticle key={a.id} article={a} />
             ))}
           </div>
-          <FeaturedCenterArticle article={featuredCenter} />
-          <div className="flex flex-col gap-12 items-center">
+          <div className="order-1 md:order-2">
+            <FeaturedCenterArticle article={featuredCenter} />
+          </div>
+          <div className="flex flex-col gap-8 items-center order-3">
             {featuredSides.slice(3, 6).map((a) => (
               <DarkSectionArticle key={a.id} article={a} />
             ))}
@@ -522,24 +495,13 @@ export default function HomeClient({ articles }: { articles: HomepageArticle[] }
       </section>
 
       {/* ============================================================ */}
-      {/* SECTION D: Wide Feature Cards                                 */}
+      {/* MORE FROM BMR: Article card grid (max GRID_MAX cards)          */}
       {/* ============================================================ */}
-      <section className="w-full px-8 md:px-16 py-16">
-        <div className="max-w-[1400px] mx-auto flex flex-col gap-8">
-          {wideFeatures.map((article) => (
-            <WideFeatureCard key={article.id} article={article} />
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* SECTION E: Article Card Grid                                  */}
-      {/* ============================================================ */}
-      <section className="w-full px-8 md:px-16 pb-16">
-        <div className="max-w-[1400px] mx-auto">
-          <h2 className="text-3xl font-bold mb-8">More From BMR</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {(showAllGrid ? gridArticles : gridArticles.slice(0, INITIAL_GRID_COUNT)).map((article) => (
+      <section className="w-full px-6 md:px-12 py-12">
+        <div className="max-w-[1200px] mx-auto">
+          <h2 className="text-2xl font-bold mb-6">More From BMR</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {gridArticles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
@@ -547,22 +509,21 @@ export default function HomeClient({ articles }: { articles: HomepageArticle[] }
       </section>
 
       {/* ============================================================ */}
-      {/* SECTION F: See All                                            */}
+      {/* SEE ALL → full archive                                         */}
       {/* ============================================================ */}
-      {gridArticles.length > INITIAL_GRID_COUNT && !showAllGrid && (
-        <section className="w-full text-center pb-16">
-          <button
-            type="button"
-            onClick={() => setShowAllGrid(true)}
-            className="text-4xl font-bold hover:text-[var(--accent-reviews)] transition-colors cursor-pointer"
+      {hasMore && (
+        <section className="w-full text-center pb-12">
+          <Link
+            href="/reviews"
+            className="text-xl font-bold hover:text-[var(--accent-reviews)] transition-colors"
           >
             see all
-          </button>
+          </Link>
         </section>
       )}
 
       {/* ============================================================ */}
-      {/* SECTION G: Email Signup                                       */}
+      {/* Email Signup                                                   */}
       {/* ============================================================ */}
       <EmailSignup />
     </div>

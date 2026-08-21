@@ -20,7 +20,7 @@ export default function EmailSignup() {
   return (
     <section style={{
       width: "100%",
-      padding: "60px 48px",
+      padding: "48px 40px",
       borderTop: "1.5px solid #0a0a0a",
       display: "flex",
       flexDirection: "column",
@@ -29,8 +29,9 @@ export default function EmailSignup() {
       fontFamily: "var(--font-sans), sans-serif",
     }}>
       <h2 style={{
-        fontFamily: "var(--font-display), sans-serif",
-        fontSize: "1.6rem",
+        fontFamily: "var(--font-display), serif",
+        fontWeight: 700,
+        fontSize: "1.5rem",
         color: "#0a0a0a",
         margin: 0,
         letterSpacing: "0.02em",

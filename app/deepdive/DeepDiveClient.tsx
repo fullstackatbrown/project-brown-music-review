@@ -25,7 +25,7 @@ function ArticleCard({
       transition={{ duration: 0.5, delay: index * 0.08 }}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
-      className="flex flex-col rounded-[20px] border border-neutral-100 overflow-hidden bg-white cursor-pointer shadow-sm hover:shadow-lg transition-shadow"
+      className="flex flex-col rounded-[14px] border border-neutral-100 overflow-hidden bg-white cursor-pointer shadow-sm hover:shadow-lg transition-shadow"
     >
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-200">
         <motion.div
@@ -45,25 +45,25 @@ function ArticleCard({
           )}
         </motion.div>
       </div>
-      <div className="p-6 flex flex-col gap-3 flex-1">
+      <div className="p-5 flex flex-col gap-3 flex-1">
         <span
-          className="text-xs font-mono tracking-widest uppercase self-start px-3 py-1 rounded-full text-white"
+          className="text-[11px] tracking-widest uppercase self-start px-3 py-1 rounded-full text-white"
           style={{ backgroundColor: article.accentColor }}
         >
           {article.typeLabel}
         </span>
         <h3
-          className="text-xl font-bold leading-snug transition-colors line-clamp-2"
+          className="text-base font-bold leading-snug transition-colors line-clamp-2"
           style={{ color: hovered ? article.accentColor : "#0a0a0a" }}
         >
           {article.title}
         </h3>
-        <p className="text-sm text-neutral-500 line-clamp-3 leading-relaxed flex-1">
+        <p className="text-[13px] text-neutral-500 line-clamp-3 leading-relaxed flex-1">
           {article.summary}
         </p>
         <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
-          <span className="text-sm text-neutral-400">{article.reviewer}</span>
-          <span className="text-xs text-neutral-300 font-mono">{article.year}</span>
+          <span className="text-xs text-neutral-400">{article.reviewer}</span>
+          <span className="text-xs text-neutral-300">{article.year}</span>
         </div>
       </div>
     </motion.div>
@@ -85,15 +85,15 @@ function FeaturedArticle({ article }: { article: HomepageArticle }) {
       initial={{ opacity: 0 }}
       animate={inView ? { opacity: 1 } : {}}
       transition={{ duration: 0.6 }}
-      className="w-full bg-black text-white"
-      style={{ padding: "80px 48px" }}
+      className="w-full bg-black text-white overflow-hidden"
+      style={{ padding: "56px 40px" }}
     >
-      <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div className="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={inView ? { opacity: 1, scale: 1 } : {}}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative aspect-square rounded-[20px] overflow-hidden shadow-2xl"
+          className="relative aspect-square max-w-[420px] w-full mx-auto rounded-[14px] overflow-hidden shadow-2xl"
           style={{ border: `2px solid ${article.accentColor}` }}
         >
           {article.coverImage ? (
@@ -113,26 +113,26 @@ function FeaturedArticle({ article }: { article: HomepageArticle }) {
           initial={{ opacity: 0, x: 48 }}
           animate={inView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-5"
         >
-          <span className="text-xs font-mono tracking-widest uppercase text-[var(--accent-deepdive)]">
+          <span className="text-[11px] tracking-widest uppercase text-[var(--accent-deepdive)]">
             Featured
           </span>
           <h2
-            className="text-4xl leading-tight font-display tracking-wide"
+            className="text-3xl leading-tight font-display font-bold italic"
             style={{ color: article.accentColor }}
           >
             {article.title}
           </h2>
-          <p className="text-sm font-mono tracking-wide uppercase text-neutral-400">
+          <p className="text-xs tracking-wide uppercase text-neutral-400">
             By {article.reviewer} &middot; {article.year}
           </p>
-          <p className="text-base leading-relaxed text-neutral-300">
+          <p className="text-sm leading-relaxed text-neutral-300">
             {article.summary}
           </p>
           <motion.span
             whileHover={{ x: 8 }}
-            className="self-start px-6 py-3 text-sm font-mono tracking-wide uppercase text-black inline-block"
+            className="self-start px-5 py-2.5 text-xs tracking-wide uppercase text-black inline-block"
             style={{ backgroundColor: article.accentColor }}
           >
             Read Article &rarr;
@@ -160,21 +160,21 @@ export default function DeepDiveClient({ articles }: { articles: HomepageArticle
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
-        className="px-12 pt-16 pb-10 border-b border-neutral-200"
+        className="px-10 pt-10 pb-8 border-b border-neutral-200"
       >
-        <span className="text-xs font-mono tracking-widest uppercase text-[var(--accent-deepdive)] block mb-3">
+        <span className="text-[11px] tracking-widest uppercase text-[var(--accent-deepdive)] block mb-3">
           Brown Music Review
         </span>
-        <h1 className="text-6xl text-[var(--accent-deepdive)] mb-4 font-display tracking-wide">
+        <h1 className="text-4xl text-[var(--accent-deepdive)] mb-3 font-display font-bold italic">
           Deep Dive
         </h1>
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="h-[3px] w-20 bg-black origin-left mb-6"
+          className="h-[2px] w-14 bg-black origin-left mb-4"
         />
-        <p className="text-lg text-neutral-500 max-w-xl leading-relaxed">
+        <p className="text-base text-neutral-500 max-w-xl leading-relaxed">
           Long-form explorations of the artists, albums, and movements that shaped music history.
           We go beyond the surface to find the stories that matter.
         </p>
@@ -182,26 +182,26 @@ export default function DeepDiveClient({ articles }: { articles: HomepageArticle
 
       {featured && <FeaturedArticle article={featured} />}
 
-      <div className="px-12 py-16">
-        <div className="flex items-center gap-4 mb-12">
-          <h2 className="text-3xl font-display tracking-wide">
+      <div className="px-10 py-12">
+        <div className="flex items-center gap-4 mb-8">
+          <h2 className="text-2xl font-display font-bold italic">
             All Deep Dives
           </h2>
           <div className="h-[2px] w-10 bg-[var(--accent-deepdive)]" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1100px] mx-auto">
           {rest.slice(0, displayedCount).map((article, idx) => (
             <ArticleCard key={article.id} article={article} index={idx} />
           ))}
         </div>
 
         {displayedCount < rest.length && (
-          <div className="flex justify-center mt-12">
+          <div className="flex justify-center mt-8">
             <motion.button
               whileHover={{ scale: 1.05 }}
               onClick={() => setDisplayedCount((prev) => Math.min(prev + 3, rest.length))}
-              className="px-8 py-3 text-sm font-mono tracking-widest uppercase bg-[var(--accent-deepdive)] text-white rounded-none cursor-pointer"
+              className="px-6 py-2.5 text-xs tracking-widest uppercase bg-[var(--accent-deepdive)] text-white rounded-none cursor-pointer"
             >
               Load More
             </motion.button>

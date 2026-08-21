@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import type { HomepageArticle } from "@/lib/types";
 
 interface Page {
@@ -26,7 +26,6 @@ function SearchOverlay({
 }) {
   const [query, setQuery] = useState("");
   const [articles, setArticles] = useState<HomepageArticle[]>([]);
-  const [results, setResults] = useState<HomepageArticle[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Load all articles on mount
@@ -59,27 +58,24 @@ function SearchOverlay({
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
-  // Filter articles as user types
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults(articles);
-      return;
-    }
-    const q = query.toLowerCase();
-    const filtered = articles.filter(
+  // Filter articles as the user types. Derived, not stored, so it can never
+  // drift from `articles` / `query`.
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return articles;
+    return articles.filter(
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.reviewer.toLowerCase().includes(q) ||
         a.summary.toLowerCase().includes(q) ||
         a.typeLabel.toLowerCase().includes(q)
     );
-    setResults(filtered);
   }, [query, articles]);
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-sm flex flex-col">
       {/* Search header */}
-      <div className="w-full max-w-3xl mx-auto pt-16 px-6">
+      <div className="w-full max-w-3xl mx-auto pt-12 px-6">
         <div className="flex items-center gap-4 border-b-2 border-white/30 pb-4">
           <Search size={24} className="text-white/60 flex-shrink-0" />
           <input
@@ -88,13 +84,13 @@ function SearchOverlay({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search articles..."
-            className="flex-1 bg-transparent text-white text-2xl font-light outline-none placeholder:text-white/40"
+            className="flex-1 bg-transparent text-white text-xl font-light outline-none placeholder:text-white/40"
           />
           <button onClick={onClose} className="text-white/60 hover:text-white transition-colors">
             <X size={28} />
           </button>
         </div>
-        <p className="text-white/40 text-sm mt-3 font-mono">
+        <p className="text-white/40 text-xs mt-3 tracking-wide">
           {query.trim()
             ? `${results.length} result${results.length !== 1 ? "s" : ""}`
             : `${articles.length} articles`}
@@ -127,7 +123,7 @@ function SearchOverlay({
               </div>
               {/* Article info */}
               <div className="flex-1 min-w-0">
-                <h3 className="text-white font-semibold text-lg leading-snug group-hover:text-[var(--accent-reviews)] transition-colors truncate">
+                <h3 className="text-white font-semibold text-base leading-snug group-hover:text-[var(--accent-reviews)] transition-colors truncate">
                   {article.title}
                 </h3>
                 <p className="text-white/50 text-sm mt-1 truncate">
@@ -137,7 +133,7 @@ function SearchOverlay({
               {/* Rating badge */}
               {article.ratingLabel && (
                 <span
-                  className="text-xs font-mono tracking-wider uppercase px-3 py-1 rounded-full text-white flex-shrink-0"
+                  className="text-[11px] tracking-wider uppercase px-3 py-1 rounded-full text-white flex-shrink-0"
                   style={{ backgroundColor: article.accentColor }}
                 >
                   {article.ratingLabel}
@@ -164,31 +160,31 @@ export default function Navbar() {
   return (
     <>
       <div className="w-full bg-black relative overflow-hidden flex flex-col items-center">
-        <div className="w-full relative py-10 px-10">
+        <div className="w-full relative py-6 px-8">
           {/* Search Icon */}
-          <div className="absolute right-10 bottom-6 text-white">
+          <div className="absolute right-8 bottom-5 text-white">
             <button aria-label="Search" onClick={() => setSearchOpen(true)}>
-              <Search size={29} strokeWidth={2.5} />
+              <Search size={20} strokeWidth={2.25} />
             </button>
           </div>
 
           {/* Logo */}
-          <div className="flex items-center justify-center mb-6">
-            <div className="text-white text-4xl tracking-widest uppercase font-display">
+          <div className="flex items-center justify-center mb-4">
+            <div className="text-white text-2xl font-bold italic tracking-widest uppercase">
               BROWN MUSIC REVIEW
             </div>
           </div>
 
           {/* Divider */}
-          <div className="mx-auto w-[468px] max-w-full border-t-4 border-white opacity-80 mb-4" />
+          <div className="mx-auto w-[320px] max-w-full border-t-2 border-white opacity-80 mb-3" />
 
           {/* Navigation Links */}
-          <div className="flex justify-center gap-12 items-center">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 items-center">
             {pages.map((page) => (
               <Link
                 href={page.path}
                 key={page.name}
-                className="text-white text-xl font-medium leading-[30px] hover:text-[var(--accent-reviews)] transition-colors"
+                className="text-white text-[15px] font-medium leading-6 hover:text-[var(--accent-reviews)] transition-colors"
               >
                 {page.name}
               </Link>

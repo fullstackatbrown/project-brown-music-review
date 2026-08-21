@@ -26,7 +26,7 @@ function ArticleCard({
         transition={{ duration: 0.5, delay: index * 0.05 }}
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
-        className="flex flex-col rounded-[20px] border border-neutral-100 overflow-hidden bg-white cursor-pointer shadow-sm hover:shadow-lg transition-shadow"
+        className="flex flex-col rounded-[14px] border border-neutral-100 overflow-hidden bg-white cursor-pointer shadow-sm hover:shadow-lg transition-shadow"
       >
         <div className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-200">
           <motion.div
@@ -46,25 +46,25 @@ function ArticleCard({
             )}
           </motion.div>
         </div>
-        <div className="p-6 flex flex-col gap-3 flex-1">
+        <div className="p-5 flex flex-col gap-3 flex-1">
           <span
-            className="text-xs font-mono tracking-widest uppercase self-start px-3 py-1 rounded-full text-white"
+            className="text-[11px] tracking-widest uppercase self-start px-3 py-1 rounded-full text-white"
             style={{ backgroundColor: article.accentColor }}
           >
             {article.typeLabel}
           </span>
           <h3
-            className="text-xl font-bold leading-snug transition-colors line-clamp-2"
+            className="text-base font-bold leading-snug transition-colors line-clamp-2"
             style={{ color: hovered ? article.accentColor : "#0a0a0a" }}
           >
             {article.title}
           </h3>
-          <p className="text-sm text-neutral-500 line-clamp-3 leading-relaxed flex-1">
+          <p className="text-[13px] text-neutral-500 line-clamp-3 leading-relaxed flex-1">
             {article.summary}
           </p>
           <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
-            <span className="text-sm text-neutral-400">{article.reviewer}</span>
-            <span className="text-xs text-neutral-300 font-mono">{article.year}</span>
+            <span className="text-xs text-neutral-400">{article.reviewer}</span>
+            <span className="text-xs text-neutral-300">{article.year}</span>
           </div>
         </div>
       </motion.div>
@@ -81,38 +81,38 @@ export default function ReviewsClient({ articles }: { articles: HomepageArticle[
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
-        className="px-12 pt-16 pb-10 border-b border-neutral-200"
+        className="px-10 pt-10 pb-8 border-b border-neutral-200"
       >
-        <span className="text-xs font-mono tracking-widest uppercase text-[var(--accent-reviews)] block mb-3">
+        <span className="text-[11px] tracking-widest uppercase text-[var(--accent-reviews)] block mb-3">
           Brown Music Review
         </span>
-        <h1 className="text-6xl text-[var(--accent-reviews)] mb-4 font-display tracking-wide">
+        <h1 className="text-4xl text-[var(--accent-reviews)] mb-3 font-display font-bold italic">
           All Articles
         </h1>
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="h-[3px] w-20 bg-black origin-left mb-6"
+          className="h-[2px] w-14 bg-black origin-left mb-4"
         />
-        <p className="text-lg text-neutral-500 max-w-xl leading-relaxed">
+        <p className="text-base text-neutral-500 max-w-xl leading-relaxed">
           Everything we&apos;ve published — deep dives, narratives, hot takes, and album reviews.
         </p>
       </motion.div>
 
-      <div className="px-12 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
+      <div className="px-10 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1100px] mx-auto">
           {articles.slice(0, displayedCount).map((article, idx) => (
             <ArticleCard key={article.id} article={article} index={idx} />
           ))}
         </div>
 
         {displayedCount < articles.length && (
-          <div className="flex justify-center mt-12">
+          <div className="flex justify-center mt-8">
             <motion.button
               whileHover={{ scale: 1.05 }}
               onClick={() => setDisplayedCount((prev) => Math.min(prev + 6, articles.length))}
-              className="px-8 py-3 text-sm font-mono tracking-widest uppercase bg-[var(--accent-reviews)] text-white rounded-none cursor-pointer"
+              className="px-6 py-2.5 text-xs tracking-widest uppercase bg-[var(--accent-reviews)] text-white rounded-none cursor-pointer"
             >
               Load More
             </motion.button>
@@ -120,7 +120,7 @@ export default function ReviewsClient({ articles }: { articles: HomepageArticle[
         )}
 
         {displayedCount >= articles.length && articles.length > 0 && (
-          <p className="text-center text-neutral-400 mt-12 text-sm font-mono">
+          <p className="text-center text-neutral-400 mt-12 text-sm">
             You&apos;ve reached the end — that&apos;s everything we&apos;ve got (for now).
           </p>
         )}

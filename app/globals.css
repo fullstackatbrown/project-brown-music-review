@@ -5,11 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-bowlby);
-  /* font-serif is kept as an alias of the display font so existing
-     `font-serif` classes (used for section page titles) pick up Bowlby One. */
-  --font-serif: var(--font-bowlby);
+  /* Two-font system (per BMR editorial feedback):
+       - `font-sans`    → Helvetica Neue. Body copy, nav, labels, buttons.
+       - `font-display` → Playfair Display (loaded in app/layout.tsx), used
+                          bold-italic for big section headers like
+                          "Latest From" / "Deep Dive".
+     Don't add `font-mono` / `font-serif` classes — they'd introduce a third
+     typeface. If a label needs to feel "small caps", use
+     `text-xs uppercase tracking-widest` on the sans font instead. */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-playfair);
+  /* Keep these two lines inside this `:root` block and keep the block *after*
+     the Tailwind import above: `@theme inline` below emits a circular
+     `--font-display: var(--font-display)` on :root that this block must
+     override. (`--font-playfair` itself is set on <html> by the Google font loader in
+     app/layout.tsx.) */
 
   /* Section accent colors. Each section owns one — used for headers,
      link hovers, and category tags so each page has its own personality.
@@ -92,7 +102,6 @@
   --color-foreground: var(--foreground);
   --color-hover-color: var(--hover);
   --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
   --font-display: var(--font-display);
   --color-accent-reviews: var(--accent-reviews);
   --color-accent-opinions: var(--accent-opinions);
